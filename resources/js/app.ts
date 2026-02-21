@@ -10,8 +10,8 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => {
-        const pages = import.meta.glob('./Pages/**/*.vue')
-        return resolvePageComponent(`./Pages/${name}.vue`, pages) as any
+        const pages = import.meta.glob('./Pages/**/*.vue');
+        return resolvePageComponent(`./Pages/${name}.vue`, pages) as any;
     },
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })

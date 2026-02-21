@@ -13,6 +13,7 @@
         "@eslint/js": "^9.19.0",
         "@inertiajs/vue3": "^2.3.7",
         "@tailwindcss/forms": "^0.5.3",
+        "@tailwindcss/postcss": "^4.2.0",
         "@tailwindcss/vite": "^4.1.11",
         "@types/node": "^25.3.0",
         "@vitejs/plugin-vue": "^6.0.0",
@@ -34,5 +35,8 @@
         "vite": "^7.0.4",
         "vue": "^3.5.13",
         "vue-tsc": "^3.2.5"
+    },
+    "dependencies": {
+        "qs-esm": "^7.0.3"
     }
 }
