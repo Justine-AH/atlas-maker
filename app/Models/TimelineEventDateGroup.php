@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+
+class TimelineEventDateGroup extends Model
+{
+    use HasUuids;
+
+    protected $table = 'timeline_date_groups';
+
+    protected $fillable = [
+        'track_id',
+        'name',
+        'description',
+    ];
+
+    public function track()
+    {
+        return $this->belongsTo(TimelineTrack::class);
+    }
+
+    public function dates()
+    {
+        return $this->hasMany(TimelineEventDate::class, 'date_group_id');
+    }
+}

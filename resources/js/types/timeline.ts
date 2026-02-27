@@ -3,11 +3,11 @@ export interface TimelineEvent {
     title: string
     body: string
 
-    dates: EventDate[]
+    dates: TimelineEventDate[]
     groupId?: string
 }
 
-export interface EventDate {
+export interface TimelineEventDate {
     setting: string
     index: number
     groupId: string
@@ -18,13 +18,13 @@ export interface EventDate {
     color: string
 }
 
-export interface DateGroup {
+export interface TimelineEventDateGroup {
     id: string
     name: string
     description?: string
 }
 
-export interface TimelineGroup {
+export interface TimelineEventGroup {
     id: string
     name: string
     parentId?: string
@@ -33,7 +33,7 @@ export interface TimelineGroup {
 export interface TimelineTrack {
     id: string
     name: string
-    groups: TimelineGroup[]
-    dateGroups: TimelineGroup[]
+    groups: TimelineEventGroup[]
+    dateGroups: TimelineEventDateGroup[]
     events: TimelineEvent[]
 }
