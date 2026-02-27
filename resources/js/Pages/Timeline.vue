@@ -1,36 +1,42 @@
 <script setup lang="ts">
     import { marked } from 'marked'
+    import { ref, computed } from 'vue'
     import AppLayout from '@/Layouts/AppLayout.vue'
     import { mockTimeline } from '@/mock/timeline'
-    import type { EventDate } from '@/types/timeline'
+    import type { TimelineTrack } from '@/types/timeline'
 
     const renderMarkdown = (text: string) => {
         return marked.parse(text)
     }
-    const track = mockTimeline[0]
+    const tracks = ref<TimelineTrack[]>([...mockTimeline])
+    const activeTrackId = ref(tracks.value[0]?.id)
 
-    const normalizedEvents = track.events.map(event => ({
-        ...event,
-        dates: [...event.dates].sort((a, b) => a.index - b.index)
-    }))
+    const activeTrack = computed(() =>
+        tracks.value.find(t => t.id === activeTrackId.value)
+    )
 
-    const sortedEvents = normalizedEvents.sort((a, b) => {
-        const da = a.dates[0]
-        const db = b.dates[0]
+    const sortedEvents = computed(() => {
+        if (!activeTrack.value) return []
 
-        const normalizeYear = (d: EventDate) =>
-            d.reverseYear ? -d.year : d.year
+        return activeTrack.value.events.map(event => ({
+            ...event,
+            dates: [...event.dates].sort((a, b) => a.index - b.index),
+        })).sort((a, b) => {
+            const da = a.dates[0]
+            const db = b.dates[0]
+            if (!da || !db) return 0
 
-        const ya = normalizeYear(da)
-        const yb = normalizeYear(db)
+            const ya = da.reverseYear ? -da.year : da.year
+            const yb = db.reverseYear ? -db.year : db.year
 
-        if (ya !== yb) return ya - yb
-        if ((da.month ?? 0) !== (db.month ?? 0))
-            return (da.month ?? 0) - (db.month ?? 0)
-        if ((da.day ?? 0) !== (db.day ?? 0))
-            return (da.day ?? 0) - (db.day ?? 0)
+            if (ya !== yb) return ya - yb
+            if ((da.month ?? 0) !== (db.month ?? 0))
+                return (da.month ?? 0) - (db.month ?? 0)
+            if ((da.day ?? 0) !== (db.day ?? 0))
+                return (da.day ?? 0) - (db.day ?? 0)
 
-        return 0
+            return 0
+        })
     })
 </script>
 
@@ -38,6 +44,22 @@
     <AppLayout>
         <template #title>Timeline</template>
 
+        <div class="flex items-center justify-between mb-6">
+
+        <select
+            v-model="activeTrackId"
+            class="border rounded-md px-3 py-2 text-sm bg-white"
+        >
+            <option
+            v-for="track in tracks"
+            :key="track.id"
+            :value="track.id"
+            >
+            {{ track.name }}
+            </option>
+        </select>
+
+        </div>
         <div class="space-y-6">
             <div
                 v-for="event in sortedEvents"
