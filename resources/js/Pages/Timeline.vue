@@ -74,6 +74,10 @@
                         v-for="event in sortedEvents"
                         :key="event.id"
                         class="bg-white border rounded-xl p-6 shadow-sm"
+                        :style="{ 
+                            backgroundColor: event.group?.color + '20',
+                            borderColor: event.group?.color 
+                        }"
                     >
                         <div class="flex flex-wrap gap-2 mb-2">
                             <span

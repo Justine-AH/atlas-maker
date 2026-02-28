@@ -19,6 +19,7 @@ return new class extends Migration
             $table  ->uuid('parent_id')->nullable();
 
             $table  ->string('name');
+            $table  ->string('color');
             $table  ->timestamps();
 
             $table  ->foreign('track_id')

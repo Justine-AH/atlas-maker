@@ -26,34 +26,58 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Event Groups
+        $ancient = TimelineEventGroup::create([
+            'id' => Str::uuid(),
+            'track_id' => $track->id,
+            'name' => 'Ancient',
+            'color' => '#3F3F46', // Stone gray
+        ]);
+
         $bronze = TimelineEventGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Bronze Age',
+            'parent_id' => $ancient->id,
+            'color' => '#B45309', // Bronze
         ]);
 
         $classical = TimelineEventGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Classical Antiquity',
+            'parent_id' => $ancient->id,
+            'color' => '#1E40AF', // Marble blue
         ]);
 
         $lateAntiquity = TimelineEventGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Late Antiquity',
+            'parent_id' => $ancient->id,
+            'color' => '#6B21A8', // Imperial purple
+        ]);
+
+        $post_classical = TimelineEventGroup::create([
+            'id' => Str::uuid(),
+            'track_id' => $track->id,
+            'name' => 'Post-classical',
+            'color' => '#1F2937', // Deep slate
         ]);
 
         $medieval = TimelineEventGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Medieval Period',
+            'parent_id' => $post_classical->id,
+            'color' => '#0F766E', // Dark teal
         ]);
 
         $renaissance = TimelineEventGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Renaissance',
+            'parent_id' => $post_classical->id,
+            'color' => '#CA8A04', // Renaissance gold
         ]);
 
         // Date Groups

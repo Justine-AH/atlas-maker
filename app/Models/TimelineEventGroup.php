@@ -13,6 +13,7 @@ class TimelineEventGroup extends Model
         'track_id',
         'parent_id',
         'name',
+        'color',
     ];
 
     public function track()

@@ -5,6 +5,7 @@ export interface TimelineEvent {
 
     dates: TimelineEventDate[]
     groupId?: string
+    group?: TimelineEventGroup
 }
 
 export interface TimelineEventDate {
@@ -27,6 +28,7 @@ export interface TimelineEventGroup {
     id: string
     name: string
     parentId?: string
+    color: string
 }
 
 export interface TimelineTrack {
