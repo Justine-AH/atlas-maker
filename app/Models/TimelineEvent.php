@@ -28,6 +28,6 @@ class TimelineEvent extends Model
 
     public function dates()
     {
-        return $this->hasMany(TimelineEventDate::class);
+        return $this->hasMany(TimelineEventDate::class, 'event_id');
     }
 }

@@ -29,7 +29,7 @@ class TimelineEventDate extends Model
 
     public function event()
     {
-        return $this->belongsTo(TimelineEvent::class);
+        return $this->belongsTo(TimelineEvent::class, 'event_id');
     }
 
     public function dateGroup()
