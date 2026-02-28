@@ -8,20 +8,19 @@ export interface TimelineEvent {
 }
 
 export interface TimelineEventDate {
-    setting: string
-    index: number
     groupId: string
     year: number
     month?: number
     day?: number
-    reverseYear?: boolean
-    color: string
+    dateGroup: TimelineEventDateGroup
 }
 
 export interface TimelineEventDateGroup {
     id: string
     name: string
+    color: string
     description?: string
+    index: number
 }
 
 export interface TimelineEventGroup {

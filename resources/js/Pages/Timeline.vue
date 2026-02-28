@@ -14,13 +14,13 @@
 
     onMounted(async () => {
         const res = await axios.get('/api/tracks')
-        tracks.value = res.data
+        tracks.value = res.data.data
         activeTrackId.value = tracks.value[0]?.id ?? null
         loading.value = false
     })
 
     const activeTrack = computed(() =>
-        tracks.value.find(t => t.id === activeTrackId.value)
+        tracks.value.find(t => t.id === activeTrackId.value) ?? null
     )
 
     const sortedEvents = computed(() => {
@@ -28,16 +28,13 @@
 
         return activeTrack.value.events.map(event => ({
             ...event,
-            dates: [...event.dates].sort((a, b) => a.index - b.index),
+            dates: [...event.dates].sort((a, b) => a.dateGroup.index - b.dateGroup.index),
         })).sort((a, b) => {
             const da = a.dates[0]
             const db = b.dates[0]
             if (!da || !db) return 0
 
-            const ya = da.reverseYear ? -da.year : da.year
-            const yb = db.reverseYear ? -db.year : db.year
-
-            if (ya !== yb) return ya - yb
+            if (da.year !== db.year) return da.year - db.year
             if ((da.month ?? 0) !== (db.month ?? 0))
                 return (da.month ?? 0) - (db.month ?? 0)
             if ((da.day ?? 0) !== (db.day ?? 0))
@@ -81,14 +78,14 @@
                         <div class="flex flex-wrap gap-2 mb-2">
                             <span
                                 v-for="date in event.dates"
-                                :key="date.index"
+                                :key="date.dateGroup.index"
                                 class="text-xs font-medium px-2 py-1 rounded-md"
                                 :style="{ 
-                                    backgroundColor: date.color + '20',
-                                    color: date.color 
+                                    backgroundColor: date.dateGroup?.color + '20',
+                                    color: date.dateGroup?.color 
                                 }"
                             >
-                                {{ date.month ? date.month + '-' : "" }}{{ date.day ? date.day + '-' : "" }}{{ date.year }} {{ date.setting }}
+                                {{ date.month ? date.month + '-' : "" }}{{ date.day ? date.day + '-' : "" }}{{ date.year }} {{ date.dateGroup.name }}
                             </span>
                         </div>
     

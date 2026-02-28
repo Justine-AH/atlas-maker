@@ -60,19 +60,25 @@ class DatabaseSeeder extends Seeder
         $gregorian = TimelineEventDateGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
-            'name' => 'Gregorian Calendar',
+            'name' => 'Gregorian',
+            'index' => 1,
+            'color' => '#2563EB'
         ]);
-
+            
         $roman = TimelineEventDateGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
             'name' => 'Roman AUC',
+            'index' => 2,
+            'color' => '#B91C1C'
         ]);
 
         $chinese = TimelineEventDateGroup::create([
             'id' => Str::uuid(),
             'track_id' => $track->id,
-            'name' => 'Chinese Era (Post-Qin 221 BCE)',
+            'name' => 'Chinese',
+            'index' => 3,
+            'color' => '#CA8A04'
         ]);
 
         // Helper
@@ -91,23 +97,19 @@ class DatabaseSeeder extends Seeder
             $event->dates()->create([
                 'id' => Str::uuid(),
                 'date_group_id' => $gregorian->id,
-                'index' => 1,
-                'year' => $year < 0 ? abs($year) : $year,
-                'setting' => 'Gregorian',
+                'year' => $year,
             ]);
 
             // Roman AUC (1 AUC = 753 BCE)
-            $romanYear = $year >= 0
-                ? $year + 753
-                : 754 - abs($year);
+            if ($year >= -753 && $year <= 1453) {
+                $romanYear = $year - 753;
 
-            $event->dates()->create([
-                'id' => Str::uuid(),
-                'date_group_id' => $roman->id,
-                'index' => 2,
-                'year' => $romanYear,
-                'setting' => 'Roman AUC',
-            ]);
+                $event->dates()->create([
+                    'id' => Str::uuid(),
+                    'date_group_id' => $roman->id,
+                    'year' => $romanYear,
+                ]);
+            }
 
             // Chinese Era (Year 1 = 221 BCE)
             if ($year >= -221) {
@@ -116,9 +118,7 @@ class DatabaseSeeder extends Seeder
                 $event->dates()->create([
                     'id' => Str::uuid(),
                     'date_group_id' => $chinese->id,
-                    'index' => 3,
                     'year' => $chineseYear,
-                    'setting' => 'Chinese Era',
                 ]);
             }
         };

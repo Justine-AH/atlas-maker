@@ -2,10 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Models\TimelineTrack;
+use App\Http\Resources\TimelineTrackResource;
 
 Route::get('/tracks', function () {
-    return TimelineTrack::with([
-        'groups.children',
+    $tracks = TimelineTrack::with([
+        'groups',
+        'dateGroups',
         'events.dates.dateGroup',
     ])->get();
+
+    return TimelineTrackResource::collection($tracks);
 });

@@ -14,17 +14,9 @@ class TimelineEventDate extends Model
     protected $fillable = [
         'event_id',
         'date_group_id',
-        'index',
         'year',
         'month',
         'day',
-        'reverse_year',
-        'setting',
-        'color',
-    ];
-
-    protected $casts = [
-        'reverse_year' => 'boolean',
     ];
 
     public function event()

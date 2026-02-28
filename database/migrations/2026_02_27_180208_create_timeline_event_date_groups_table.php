@@ -19,6 +19,8 @@ return new class extends Migration
 
             $table  ->string('name');
             $table  ->text('description')->nullable();
+            $table  ->string('color')->nullable();
+            $table  ->integer('index'); // primary ordering priority
 
             $table  ->timestamps();
 

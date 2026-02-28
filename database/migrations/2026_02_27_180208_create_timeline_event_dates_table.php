@@ -18,14 +18,9 @@ return new class extends Migration
             $table  ->uuid('event_id');
             $table  ->uuid('date_group_id');
 
-            $table  ->integer('index'); // primary ordering priority
             $table  ->integer('year');
             $table  ->integer('month')->nullable();
             $table  ->integer('day')->nullable();
-
-            $table  ->boolean('reverse_year')->default(false);
-            $table  ->string('setting')->nullable();
-            $table  ->string('color')->nullable();
 
             $table  ->timestamps();
 
