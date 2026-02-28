@@ -18,10 +18,10 @@ return new class extends Migration
                     ->constrained('timeline_tracks')
                     ->cascadeOnDelete();
 
-            $table  ->foreignUuid('group_id')
-                    ->nullable()
-                    ->constrained('timeline_event_groups')
-                    ->nullOnDelete();
+            $table->foreignUuid('primary_tag_id')
+                ->nullable()
+                ->constrained('timeline_tags')
+                ->nullOnDelete();
 
             $table  ->string('title');
             $table  ->longText('body')->nullable();

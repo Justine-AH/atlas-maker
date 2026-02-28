@@ -19,14 +19,19 @@ class TimelineEventResource extends JsonResource
             'title' => $this->title,
             'body' => $this->body,
 
-            'groupId' => $this->group_id, // renamed
             'trackId' => $this->track_id,
+
+            'primaryTag' => new TimelineTagResource(
+                $this->whenLoaded('primaryTag')
+            ),
+
+            'tags' => TimelineTagResource::collection(
+                $this->whenLoaded('tags')
+            ),
 
             'dates' => TimelineEventDateResource::collection(
                 $this->whenLoaded('dates')
             ),
-
-            'group' => new TimelineEventGroupResource($this->whenLoaded('group')),
         ];
     }
 }

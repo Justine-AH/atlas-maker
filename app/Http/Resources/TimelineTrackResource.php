@@ -19,8 +19,8 @@ class TimelineTrackResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
 
-            'groups' => TimelineEventGroupResource::collection(
-                $this->whenLoaded('groups')
+            'tags' => TimelineTagResource::collection(
+                $this->whenLoaded('tags')
             ),
 
             'dateGroups' => TimelineEventDateGroupResource::collection(

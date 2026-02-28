@@ -6,10 +6,10 @@ use App\Http\Resources\TimelineTrackResource;
 
 Route::get('/tracks', function () {
     $tracks = TimelineTrack::with([
-        'groups',
-        'dateGroups',
+        'tags',
         'events.dates.dateGroup',
-        'events.group',
+        'events.primaryTag',
+        'events.tags',
     ])->get();
 
     return TimelineTrackResource::collection($tracks);

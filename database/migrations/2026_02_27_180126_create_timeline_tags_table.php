@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('timeline_event_groups', function (Blueprint $table) {
+        Schema::create('timeline_tags', function (Blueprint $table) {
             $table  ->uuid('id');
             $table  ->primary('id');
 
@@ -29,10 +29,10 @@ return new class extends Migration
         });
 
         // Add self-referencing FK AFTER table fully exists or it causes error
-        Schema::table('timeline_event_groups', function (Blueprint $table) {
+        Schema::table('timeline_tags', function (Blueprint $table) {
             $table  ->foreign('parent_id')
                     ->references('id')
-                    ->on('timeline_event_groups')
+                    ->on('timeline_tags')
                     ->cascadeOnDelete();
         });
     }
@@ -42,6 +42,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('timeline_event_groups');
+        Schema::dropIfExists('timeline_tags');
     }
 };

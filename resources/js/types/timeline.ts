@@ -5,7 +5,8 @@ export interface TimelineEvent {
 
     dates: TimelineEventDate[]
     groupId?: string
-    group?: TimelineEventGroup
+    primaryTag?: TimelineEventGroup
+    tags?: TimelineEventGroup[]
 }
 
 export interface TimelineEventDate {

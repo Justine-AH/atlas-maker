@@ -14,9 +14,9 @@ class TimelineTrack extends Model
         'description',
     ];
 
-    public function groups()
+    public function tags()
     {
-        return $this->hasMany(TimelineEventGroup::class, 'track_id');
+        return $this->hasMany(TimelineTag::class, 'track_id');
     }
 
     public function dateGroups()

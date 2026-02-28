@@ -75,8 +75,8 @@
                         :key="event.id"
                         class="bg-white border rounded-xl p-6 shadow-sm"
                         :style="{ 
-                            backgroundColor: event.group?.color + '20',
-                            borderColor: event.group?.color 
+                            backgroundColor: event.primaryTag?.color + '20',
+                            borderColor: event.primaryTag?.color 
                         }"
                     >
                         <div class="flex flex-wrap gap-2 mb-2">
@@ -101,6 +101,19 @@
                             class="prose prose-sm mt-2 text-gray-700"
                             v-html="renderMarkdown(event.body)"
                         ></div>
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span
+                                v-for="tag in event.tags"
+                                class="text-xs font-medium px-2 py-1 rounded-md"
+                                :key="tag.id"
+                                :style="{ 
+                                    backgroundColor: tag?.color + '20',
+                                    color: tag?.color 
+                                }"
+                            >
+                                {{ tag?.name }}
+                            </span>
+                        </div>
                     </div>
             </div>
         </div>

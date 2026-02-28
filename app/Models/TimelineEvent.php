@@ -11,7 +11,7 @@ class TimelineEvent extends Model
 
     protected $fillable = [
         'track_id',
-        'group_id',
+        'primary_tag_id',
         'title',
         'body',
     ];
@@ -21,9 +21,17 @@ class TimelineEvent extends Model
         return $this->belongsTo(TimelineTrack::class, 'track_id');
     }
 
-    public function group()
+    public function primaryTag()
     {
-        return $this->belongsTo(TimelineEventGroup::class, 'group_id');
+        return $this->belongsTo(TimelineTag::class, 'primary_tag_id');
+    }
+
+    public function tags()
+    {
+        return $this->belongsToMany(
+            TimelineTag::class,
+            'timeline_event_tag'
+        );
     }
 
     public function dates()
