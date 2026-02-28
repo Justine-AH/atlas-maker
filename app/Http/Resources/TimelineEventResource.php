@@ -25,6 +25,8 @@ class TimelineEventResource extends JsonResource
             'dates' => TimelineEventDateResource::collection(
                 $this->whenLoaded('dates')
             ),
+
+            'group' => new TimelineEventGroupResource($this->whenLoaded('group')),
         ];
     }
 }

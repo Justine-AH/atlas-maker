@@ -9,6 +9,7 @@ Route::get('/tracks', function () {
         'groups',
         'dateGroups',
         'events.dates.dateGroup',
+        'events.group',
     ])->get();
 
     return TimelineTrackResource::collection($tracks);
