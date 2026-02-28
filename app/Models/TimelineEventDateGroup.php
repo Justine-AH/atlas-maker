@@ -9,7 +9,7 @@ class TimelineEventDateGroup extends Model
 {
     use HasUuids;
 
-    protected $table = 'timeline_date_groups';
+    protected $table = 'timeline_event_date_groups';
 
     protected $fillable = [
         'track_id',
