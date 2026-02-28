@@ -18,7 +18,7 @@ import Sidebar from '@/Components/Sidebar.vue'
 
         <!-- Content -->
         <main class="flex-1 overflow-auto bg-gray-50">
-            <div class="max-w-5xl mx-auto px-8 py-10">
+            <div class="max-w-5xl mx-auto px-8 py-10 h-full">
             <slot />
             </div>
         </main>
