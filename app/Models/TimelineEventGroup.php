@@ -17,7 +17,7 @@ class TimelineEventGroup extends Model
 
     public function track()
     {
-        return $this->belongsTo(TimelineTrack::class);
+        return $this->belongsTo(TimelineTrack::class, 'track_id');
     }
 
     public function parent()
@@ -32,6 +32,6 @@ class TimelineEventGroup extends Model
 
     public function events()
     {
-        return $this->hasMany(TimelineEvent::class);
+        return $this->hasMany(TimelineEvent::class, 'group_id');
     }
 }

@@ -18,7 +18,7 @@ class TimelineEvent extends Model
 
     public function track()
     {
-        return $this->belongsTo(TimelineTrack::class);
+        return $this->belongsTo(TimelineTrack::class, 'track_id');
     }
 
     public function group()

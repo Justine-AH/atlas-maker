@@ -16,16 +16,16 @@ class TimelineTrack extends Model
 
     public function groups()
     {
-        return $this->hasMany(TimelineEventGroup::class);
+        return $this->hasMany(TimelineEventGroup::class, 'track_id');
     }
 
     public function dateGroups()
     {
-        return $this->hasMany(TimelineEventDateGroup::class);
+        return $this->hasMany(TimelineEventDateGroup::class, 'track_id');
     }
 
     public function events()
     {
-        return $this->hasMany(TimelineEvent::class);
+        return $this->hasMany(TimelineEvent::class, 'track_id');
     }
 }
