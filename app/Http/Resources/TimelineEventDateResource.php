@@ -22,7 +22,9 @@ class TimelineEventDateResource extends JsonResource
             'day' => $this->day,
 
             // camelCase transformation
-            'dateGroup' => new TimelineEventDateGroupResource($this->whenLoaded('dateGroup')),
+            'dateGroup' => $this->whenLoaded('dateGroup', function () {
+                return (new TimelineEventDateGroupResource($this->dateGroup))->resolve();
+            }),
         ];
     }
 }

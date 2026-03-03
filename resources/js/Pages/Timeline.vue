@@ -1,23 +1,19 @@
 <script setup lang="ts">
-    import axios from 'axios'
     import { marked } from 'marked'
-    import { onMounted, ref, computed } from 'vue'
+    import { ref, computed } from 'vue'
     import AppLayout from '@/Layouts/AppLayout.vue'
     import type { TimelineTrack } from '@/types/timeline'
+
+    const props = defineProps<{
+        tracks: TimelineTrack[]
+    }>()
 
     const renderMarkdown = (text: string) => {
         return marked.parse(text)
     }
-    const tracks = ref<TimelineTrack[]>([])
-    const activeTrackId = ref(tracks.value[0]?.id)
-    const loading = ref(true)
 
-    onMounted(async () => {
-        const res = await axios.get('/api/tracks')
-        tracks.value = res.data.data
-        activeTrackId.value = tracks.value[0]?.id ?? null
-        loading.value = false
-    })
+    const tracks = ref([...props.tracks])
+    const activeTrackId = ref(tracks.value[0]?.id)
 
     const activeTrack = computed(() =>
         tracks.value.find(t => t.id === activeTrackId.value) ?? null
@@ -26,6 +22,7 @@
     const sortedEvents = computed(() => {
         if (!activeTrack.value) return []
 
+        console.log(activeTrack.value)
         return activeTrack.value.events.map(event => ({
             ...event,
             dates: [...event.dates].sort((a, b) => a.dateGroup.index - b.dateGroup.index),
@@ -49,12 +46,7 @@
     <AppLayout>
         <template #title>Timeline</template>
 
-        <div v-if="loading" class="flex justify-center h-full">
-            <div
-                class="w-12 h-12 self-center border-4 border-gray-200 border-t-blue-500 rounded-full animate-spin"
-            ></div>
-        </div>
-        <div v-else>
+        <div>
             <div class="flex items-center justify-between mb-6">
                 <select
                     v-model="activeTrackId"

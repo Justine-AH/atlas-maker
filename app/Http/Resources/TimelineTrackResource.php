@@ -21,7 +21,7 @@ class TimelineTrackResource extends JsonResource
 
             'tags' => TimelineTagResource::collection(
                 $this->whenLoaded('tags')
-            ),
+            )->resolve(),
 
             'dateGroups' => TimelineEventDateGroupResource::collection(
                 $this->whenLoaded('dateGroups')
@@ -29,7 +29,7 @@ class TimelineTrackResource extends JsonResource
 
             'events' => TimelineEventResource::collection(
                 $this->whenLoaded('events')
-            ),
+            )->resolve(),
         ];
     }
 }

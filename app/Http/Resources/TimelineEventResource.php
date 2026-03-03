@@ -21,17 +21,17 @@ class TimelineEventResource extends JsonResource
 
             'trackId' => $this->track_id,
 
-            'primaryTag' => new TimelineTagResource(
-                $this->whenLoaded('primaryTag')
-            ),
+            'primaryTag' => $this->whenLoaded('primaryTag', function () {
+                return (new TimelineEventDateGroupResource($this->primaryTag))->resolve();
+            }),
 
             'tags' => TimelineTagResource::collection(
                 $this->whenLoaded('tags')
-            ),
+            )->resolve(),
 
             'dates' => TimelineEventDateResource::collection(
                 $this->whenLoaded('dates')
-            ),
+            )->resolve(),
         ];
     }
 }
