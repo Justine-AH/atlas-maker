@@ -75,10 +75,11 @@
                             <span
                                 v-for="date in event.dates"
                                 :key="date.dateGroup.index"
-                                class="text-xs font-medium px-2 py-1 rounded-md"
+                                class="text-xs font-medium px-2 py-1 rounded-md border"
                                 :style="{ 
                                     backgroundColor: date.dateGroup?.color + '20',
-                                    color: date.dateGroup?.color 
+                                    color: date.dateGroup?.color,
+                                    borderColor: date.dateGroup?.color
                                 }"
                             >
                                 {{ date.month ? date.month + '-' : "" }}{{ date.day ? date.day + '-' : "" }}{{ date.year }} {{ date.dateGroup.name }}
@@ -96,11 +97,12 @@
                         <div class="flex flex-wrap gap-2 mt-4">
                             <span
                                 v-for="tag in event.tags"
-                                class="text-xs font-medium px-2 py-1 rounded-md"
+                                class="text-xs font-medium px-2 py-1 rounded-md border"
                                 :key="tag.id"
                                 :style="{ 
                                     backgroundColor: tag?.color + '20',
-                                    color: tag?.color 
+                                    color: tag?.color,
+                                    borderColor: tag?.color 
                                 }"
                             >
                                 {{ tag?.name }}
