@@ -1,7 +1,7 @@
-import type { route as routeFn } from 'ziggy-js'
+import type { route as routeFn } from 'ziggy-js';
 
 declare global {
-    var route: typeof routeFn
+    var route: typeof routeFn;
 }
 
-export {}
+export {};

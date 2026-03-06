@@ -1,17 +1,17 @@
 <script setup lang="ts">
-    defineProps<{ show: boolean }>()
+    defineProps<{ show: boolean }>();
 
-    const emit = defineEmits(['close'])
+    const emit = defineEmits(['close']);
 </script>
 
 <template>
-    <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center">
-        <div
-            class="absolute inset-0 bg-black/40"
-            @click="emit('close')"
-        ></div>
+    <div
+        v-if="show"
+        class="fixed inset-0 z-50 flex items-center justify-center"
+    >
+        <div class="absolute inset-0 bg-black/40" @click="emit('close')"></div>
 
-        <div class="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <div class="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <slot />
         </div>
     </div>
