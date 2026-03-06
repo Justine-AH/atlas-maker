@@ -12,11 +12,10 @@
         return marked.parse(text)
     }
 
-    const tracks = ref([...props.tracks])
-    const activeTrackId = ref(tracks.value[0]?.id)
+    const activeTrackId = ref(props.tracks[0]?.id)
 
     const activeTrack = computed(() =>
-        tracks.value.find(t => t.id === activeTrackId.value) ?? null
+        props.tracks.find(t => t.id === activeTrackId.value) ?? null
     )
 
     const sortedEvents = computed(() => {
