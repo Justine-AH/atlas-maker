@@ -5,8 +5,8 @@ export interface TimelineEvent {
 
     dates: TimelineEventDate[];
     groupId?: string;
-    primaryTag?: TimelineEventGroup;
-    tags?: TimelineEventGroup[];
+    primaryTag?: TimelineEventTags;
+    tags?: TimelineEventTags[];
 }
 
 export interface TimelineEventDate {
@@ -25,7 +25,7 @@ export interface TimelineEventDateGroup {
     index: number;
 }
 
-export interface TimelineEventGroup {
+export interface TimelineEventTags {
     id: string;
     name: string;
     parentId?: string;
@@ -36,7 +36,7 @@ export interface TimelineTrack {
     id: string;
     name: string;
     description: string;
-    groups: TimelineEventGroup[];
+    tags: TimelineEventTags[];
     dateGroups: TimelineEventDateGroup[];
     events: TimelineEvent[];
 }
