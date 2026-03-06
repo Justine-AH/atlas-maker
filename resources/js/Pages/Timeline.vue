@@ -22,7 +22,6 @@
     const sortedEvents = computed(() => {
         if (!activeTrack.value) return []
 
-        console.log(activeTrack.value)
         return activeTrack.value.events.map(event => ({
             ...event,
             dates: [...event.dates].sort((a, b) => a.dateGroup.index - b.dateGroup.index),
