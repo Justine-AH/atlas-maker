@@ -6,20 +6,37 @@ use App\Models\TimelineTrack;
 use App\Http\Resources\TimelineTrackResource;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Str;
 
 class TimelineTrackController extends Controller
 {
     public function index()
     {
-        $tracks = TimelineTrack::with([
+        $tracklist = TimelineTrack::select('id', 'name', 'description', 'slug')
+            ->orderBy('created_at')
+            ->get();
+
+        return Inertia::render('Timeline/Index', [
+            'tracklist' => $tracklist,
+        ]);
+    }
+
+    public function show(TimelineTrack $track)
+    {
+        $track->load([
             'tags',
             'events.tags',
             'events.primaryTag',
             'events.dates.dateGroup',
-        ])->get();
+        ]);
 
-        return Inertia::render('Timeline', [
-            'tracks' => TimelineTrackResource::collection($tracks),
+        $tracklist = TimelineTrack::select('id', 'name', 'slug')
+            ->orderBy('created_at')
+            ->get();
+
+        return Inertia::render('Timeline/Show', [
+            'track' => new TimelineTrackResource($track), 
+            'tracklist' => $tracklist,
         ]);
     }
 
@@ -29,7 +46,18 @@ class TimelineTrackController extends Controller
             'name' => 'required|string|max:255',
         ]);
 
-        TimelineTrack::create($validated);
+        $baseSlug = Str::slug($validated['name']);
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (TimelineTrack::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        TimelineTrack::create([
+            'name' => $validated['name'],
+            'slug' => $slug,
+        ]);
 
         return redirect()->route('timeline.index');
     }

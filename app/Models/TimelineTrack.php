@@ -12,6 +12,7 @@ class TimelineTrack extends Model
     protected $fillable = [
         'name',
         'description',
+        'slug',
     ];
 
     public function tags()
@@ -27,5 +28,10 @@ class TimelineTrack extends Model
     public function events()
     {
         return $this->hasMany(TimelineEvent::class, 'track_id');
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'slug';
     }
 }

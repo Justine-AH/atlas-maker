@@ -35,7 +35,15 @@ export interface TimelineEventGroup {
 export interface TimelineTrack {
     id: string
     name: string
+    description: string
     groups: TimelineEventGroup[]
     dateGroups: TimelineEventDateGroup[]
     events: TimelineEvent[]
+}
+
+export interface TimelineTrackList {
+    id: string
+    name: string
+    description: string
+    slug: string
 }

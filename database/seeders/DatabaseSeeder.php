@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
         $track = TimelineTrack::create([
             'id' => Str::uuid(),
             'name' => 'Human History',
+            'description' => 'A short segment of human history',
+            'slug' => 'human-history',
         ]);
 
         // Event Groups

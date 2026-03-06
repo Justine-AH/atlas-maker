@@ -1,88 +1,73 @@
 <script setup lang="ts">
-    import { useForm } from '@inertiajs/vue3'
+    import { router } from '@inertiajs/vue3';
     import { marked } from 'marked'
-    import { ref, computed } from 'vue'
-    import Modal from '@/Components/Modal.vue'
+    import { computed, ref, watch } from 'vue'
     import AppLayout from '@/Layouts/AppLayout.vue'
-    import type { TimelineTrack } from '@/types/timeline'
+    import type { TimelineTrack, TimelineTrackList } from '@/types/timeline'
 
     const props = defineProps<{
-        tracks: TimelineTrack[]
+        track: TimelineTrack
+        tracklist: TimelineTrackList[]
     }>()
+
+    const track = computed(() => props.track)
+    const selectedTrackId = ref(props.track.id)
+
+    watch(selectedTrackId, (id) => {
+        const selected = props.tracklist.find(t => t.id === id)
+        if (!selected) return
+        router.visit(route('timeline.show', selected.slug))
+    })
 
     const renderMarkdown = (text: string) => {
         return marked.parse(text)
     }
 
-    const activeTrackId = ref(props.tracks[0]?.id)
-
-    const activeTrack = computed(() =>
-        props.tracks.find(t => t.id === activeTrackId.value) ?? null
-    )
-
     const sortedEvents = computed(() => {
-        if (!activeTrack.value) return []
+        return [...track.value.events]
+            .map(event => ({
+                ...event,
+                dates: [...event.dates].sort(
+                    (a, b) => a.dateGroup.index - b.dateGroup.index
+                ),
+            }))
+            .sort((a, b) => {
+                const da = a.dates[0]
+                const db = b.dates[0]
 
-        return activeTrack.value.events.map(event => ({
-            ...event,
-            dates: [...event.dates].sort((a, b) => a.dateGroup.index - b.dateGroup.index),
-        })).sort((a, b) => {
-            const da = a.dates[0]
-            const db = b.dates[0]
-            if (!da || !db) return 0
+                if (!da || !db) return 0
 
-            if (da.year !== db.year) return da.year - db.year
-            if ((da.month ?? 0) !== (db.month ?? 0))
-                return (da.month ?? 0) - (db.month ?? 0)
-            if ((da.day ?? 0) !== (db.day ?? 0))
-                return (da.day ?? 0) - (db.day ?? 0)
+                if (da.year !== db.year) return da.year - db.year
+                if ((da.month ?? 0) !== (db.month ?? 0))
+                    return (da.month ?? 0) - (db.month ?? 0)
+                if ((da.day ?? 0) !== (db.day ?? 0))
+                    return (da.day ?? 0) - (db.day ?? 0)
 
-            return 0
-        })
+                return 0
+            })
     })
-
-    const showCreateModal = ref(false)
-
-    const form = useForm({
-        name: ''
-    })
-
-    const submitTrack = () => {
-        console.log(form.data)
-        form.post(route('timeline.store'), {
-            preserveScroll: true,
-            onSuccess: () => {
-                showCreateModal.value = false
-                form.reset()
-            }
-        })
-    }
 </script>
 
 <template>
     <AppLayout>
-        <template #title>Timeline</template>
+        <template #title>
+            {{ track.name }}
+        </template>
 
         <div>
             <div class="flex items-center justify-between mb-6">
                 <select
-                    v-model="activeTrackId"
+                    v-model="selectedTrackId"
                     class="border rounded-md px-3 py-2 text-sm bg-white"
                 >
                     <option
-                    v-for="track in tracks"
+                    v-for="track in tracklist"
                     :key="track.id"
                     :value="track.id"
                     >
                     {{ track.name }}
                     </option>
                 </select>
-                <button
-                    @click="showCreateModal = true"
-                    class="px-3 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
-                >
-                    New Track
-                </button>
             </div>
             <div 
                 v-if="sortedEvents.length > 0"
@@ -148,34 +133,5 @@
                 </p>
             </div>
         </div>
-
-        <Modal :show="showCreateModal" @close="showCreateModal = false">
-            <h2 class="text-lg font-semibold mb-4">Create Track</h2>
-
-            <input
-                v-model="form.name"
-                class="border rounded-md w-full px-3 py-2 mb-4"
-                placeholder="Track name"
-            />
-
-            <div v-if="form.errors.name" class="text-red-500 text-sm mt-1">
-                {{ form.errors.name }}
-            </div>
-
-            <div class="flex justify-end gap-2">
-                <button 
-                    class="border px-4 py-2 rounded-md cursor-pointer hover:bg-gray-50"
-                    @click="showCreateModal = false"
-                >
-                    Cancel
-                </button>
-                <button
-                    class="bg-blue-600 text-white px-4 py-2 rounded-md cursor-pointer hover:bg-blue-500"
-                    @click="submitTrack"
-                >
-                    Create
-                </button>
-            </div>
-        </Modal>
     </AppLayout>
 </template>
