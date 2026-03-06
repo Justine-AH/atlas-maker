@@ -20,6 +20,9 @@ Route::get('/timeline/{track}/edit', [TimelineTrackController::class, 'edit'])
 Route::post('/timeline', [TimelineTrackController::class, 'store'])
     ->name('timeline.store');
 
+Route::delete('/timeline/{track}', [TimelineTrackController::class, 'destroy'])
+    ->name('timeline.destroy');
+
 Route::post('/timeline/{track}/events', [TimelineEventController::class, 'store'])
     ->name('timeline.events.store');
 
