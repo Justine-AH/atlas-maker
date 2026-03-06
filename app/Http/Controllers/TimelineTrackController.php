@@ -39,6 +39,26 @@ class TimelineTrackController extends Controller
             'tracklist' => $tracklist,
         ]);
     }
+    
+    public function edit(TimelineTrack $track)
+    {
+        $track->load([
+            'tags',
+            'dateGroups',
+            'events.tags',
+            'events.primaryTag',
+            'events.dates.dateGroup',
+        ]);
+
+        $tracklist = TimelineTrack::select('id', 'name', 'slug')
+            ->orderBy('created_at')
+            ->get();
+
+        return Inertia::render('Timeline/Edit', [
+            'track' => new TimelineTrackResource($track),
+            'tracklist' => $tracklist,
+        ]);
+    }
 
     public function store(Request $request)
     {
@@ -51,7 +71,7 @@ class TimelineTrackController extends Controller
         $counter = 1;
 
         while (TimelineTrack::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $counter++;
+            $slug = $baseSlug.'-'.$counter++;
         }
 
         TimelineTrack::create([

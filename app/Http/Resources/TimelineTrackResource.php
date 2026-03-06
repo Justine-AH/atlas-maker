@@ -18,6 +18,7 @@ class TimelineTrackResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,
+            'slug' => $this->slug,
 
             'tags' => TimelineTagResource::collection(
                 $this->whenLoaded('tags')

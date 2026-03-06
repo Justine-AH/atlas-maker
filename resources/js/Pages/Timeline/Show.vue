@@ -10,6 +10,7 @@
         tracklist: TimelineTrackList[];
     }>();
 
+    const ziggyRoute = route
     const track = computed(() => props.track);
     const selectedTrackId = ref(props.track.id);
 
@@ -68,6 +69,14 @@
                         {{ track.name }}
                     </option>
                 </select>
+                <button
+                    @click="
+                        $inertia.visit(ziggyRoute('timeline.edit', props.track.slug))
+                    "
+                    class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                >
+                    Edit
+                </button>
             </div>
             <div v-if="sortedEvents.length > 0" class="space-y-6">
                 <div

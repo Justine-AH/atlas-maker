@@ -35,6 +35,7 @@ export interface TimelineEventTags {
 export interface TimelineTrack {
     id: string;
     name: string;
+    slug: string;
     description: string;
     tags: TimelineEventTags[];
     dateGroups: TimelineEventDateGroup[];
