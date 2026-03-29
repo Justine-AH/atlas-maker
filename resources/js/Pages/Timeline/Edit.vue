@@ -15,10 +15,12 @@
     const track = computed(() => props.track);
     const selectedTrackId = ref(props.track.id);
 
+    const ziggyRoute = route;
+
     watch(selectedTrackId, (id) => {
         const selected = props.tracklist.find((t) => t.id === id);
         if (!selected) return;
-        router.visit(route('timeline.edit', selected.slug));
+        router.visit(ziggyRoute('timeline.edit', selected.slug));
     });
 
     const sortedEvents = computed(() => {
@@ -63,6 +65,12 @@
         ]
     })
 
+    const cancelEdit = (slug: string) => {
+        // todo: check for changes
+        if (!confirm('Cancel Edit?')) return
+        router.visit(ziggyRoute('timeline.show', slug));
+    }
+
     const addDate = () => {
         form.dates.push({
             date_group: '',
@@ -103,12 +111,25 @@
                         {{ track.name }}
                     </option>
                 </select>
-                <button
-                    @click="showEditModal = true"
-                    class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
-                >
-                    Edit Track
-                </button>
+                <div class="space-x-3">
+                    <button
+                        @click="showEditModal = true"
+                        class="rounded-md bg-blue-600 px-3 py-2 text-sm text-white transition hover:bg-blue-700"
+                    >
+                        Track Settings
+                    </button>
+                    <button
+                        class="rounded-md bg-red-600 px-3 py-2 text-sm text-white transition hover:bg-red-700"
+                        @click="cancelEdit(track.slug)"
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                    >
+                        Save
+                    </button>
+                </div>
             </div>
             <div class="space-y-6">
                 
