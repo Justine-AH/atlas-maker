@@ -20,6 +20,11 @@ class TimelineTagResource extends JsonResource
             'trackId' => $this->track_id,
             'parentId' => $this->parent_id,
             'color' => $this->color,
+            'events' => $this->events,
+            'children' => TimelineTagResource::collection(
+                $this->whenLoaded('childrenRecursive')
+            ),
+            'parent' => $this->parent,
         ];
     }
 }

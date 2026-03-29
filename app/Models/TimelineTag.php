@@ -30,6 +30,11 @@ class TimelineTag extends Model
     {
         return $this->hasMany(TimelineTag::class, 'parent_id');
     }
+    
+    public function childrenRecursive()
+    {
+        return $this->children()->with('childrenRecursive');
+    }
 
     public function events()
     {

@@ -43,7 +43,12 @@ class TimelineTrackController extends Controller
     public function edit(TimelineTrack $track)
     {
         $track->load([
-            'tags',
+            // 'tags',
+            // 'tags.children',
+            'tags' => function ($query) {
+                $query->whereNull('parent_id')
+                    ->with('childrenRecursive');
+            },
             'dateGroups',
             'events.tags',
             'events.primaryTag',

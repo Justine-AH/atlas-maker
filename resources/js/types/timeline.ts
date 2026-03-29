@@ -30,6 +30,7 @@ export interface TimelineEventTags {
     name: string;
     parentId?: string;
     color: string;
+    children?: TimelineEventTags[];
 }
 
 export interface TimelineTrack {

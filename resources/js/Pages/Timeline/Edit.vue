@@ -3,6 +3,7 @@
     import { marked } from 'marked';
     import { computed, ref, watch } from 'vue';
     import Modal from '@/Components/Modal.vue';
+    import TagTreeItem from '@/Components/TagTreeItem.vue';
     import AppLayout from '@/Layouts/AppLayout.vue';
     import type { TimelineTrack, TimelineTrackList } from '@/types/timeline';
 
@@ -49,6 +50,7 @@
     });
     
     const showCreateModal = ref(false);
+    const showEditModal = ref(false);
 
     const form = useForm({
         title: '',
@@ -105,6 +107,12 @@
                         {{ track.name }}
                     </option>
                 </select>
+                <button
+                    @click="showEditModal = true"
+                    class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                >
+                    Edit Track
+                </button>
             </div>
             <div class="space-y-6">
                 
@@ -185,7 +193,7 @@
 
                 <h2 class="text-lg font-semibold">Add Event</h2>
 
-                <div class="flex">
+                <div class="flex max-h-[80vh] overflow-y-scroll">
                     <div class="w-1/2 m-2">
                         <div class="space-y-4">
                             <!-- TITLE -->
@@ -341,6 +349,86 @@
                     <button
                         class="cursor-pointer rounded-md border px-4 py-2 hover:bg-gray-50"
                         @click="showCreateModal = false"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
+                        @click="submitEvent"
+                    >
+                        Create
+                    </button>
+                </div>
+            </div>
+        </Modal>
+
+        <Modal :show="showEditModal" @close="showEditModal = false">
+            <div class="space-y-6">
+
+                <h2 class="text-lg font-semibold">Edit Track</h2>
+
+                <div class="flex max-h-[80vh] min-h-[50vh] overflow-y-scroll">
+                    <div class="w-1/2 space-y-3 m-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-gray-700">
+                                Tags
+                            </h3>
+
+                            <button
+                                class="text-sm text-blue-600 hover:underline"
+                            >
+                                + Add Tag
+                            </button>
+                        </div>
+                        
+                        <TagTreeItem v-for="child in track.tags" :tag="child" :level="1" :key="child.id"/>
+
+                    </div>
+
+                    <div class="w-1/2 space-y-3 m-2">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-gray-700">
+                                Date Groups
+                            </h3>
+
+                            <button
+                                class="text-sm text-blue-600 hover:underline"
+                            >
+                                + Add Date Group
+                            </button>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div
+                                v-for="group in track.dateGroups"
+                                :key="group.id"
+                                class="flex items-center justify-between rounded-md border px-3 py-2"
+                                :style="{
+                                    backgroundColor: group.color + '20',
+                                    color: group.color,
+                                    borderColor: group.color,
+                                }"
+                            >
+                                <span class="text-sm">
+                                    {{ group.name }}
+                                </span>
+
+                                <button
+                                    class="text-xs text-red-500 hover:underline"
+                                >
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="flex justify-end gap-2">
+                    <button
+                        class="cursor-pointer rounded-md border px-4 py-2 hover:bg-gray-50"
+                        @click="showEditModal = false"
                     >
                         Cancel
                     </button>
