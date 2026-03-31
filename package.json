@@ -39,6 +39,7 @@
     },
     "dependencies": {
         "marked": "^17.0.3",
-        "qs-esm": "^7.0.3"
+        "qs-esm": "^7.0.3",
+        "vuedraggable": "^4.1.0"
     }
 }

@@ -2,7 +2,7 @@
     import { router, useForm } from '@inertiajs/vue3';
     import { computed, ref, watch } from 'vue';
     import Modal from '@/Components/Modal.vue';
-    import TagTreeItem from '@/Components/TagTreeItem.vue';
+    import TagTreeList from '@/Components/TagTreeList.vue';
     import TimelineEventView from '@/Components/TimelineEventView.vue';
     import AppLayout from '@/Layouts/AppLayout.vue';
     import type { TimelineTrack, TimelineTrackList } from '@/types/timeline';
@@ -351,7 +351,7 @@
                             </button>
                         </div>
                         
-                        <TagTreeItem v-for="child in track.tags" :tag="child" :level="1" :key="child.id"/>
+                        <TagTreeList v-model:tag-tree="track.tags"/>
 
                     </div>
 
@@ -406,7 +406,7 @@
                         class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
                         @click="submitEvent"
                     >
-                        Create
+                        Save
                     </button>
                 </div>
             </div>
