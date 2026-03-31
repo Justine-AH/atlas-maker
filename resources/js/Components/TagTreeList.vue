@@ -3,9 +3,11 @@
     import draggable from 'vuedraggable'
     import type { TimelineEventTags } from '@/types/timeline';
 
-    defineProps<{
-        tagTree: any
+    const props = defineProps<{
+        tagTree: TimelineEventTags[]
     }>();
+
+    const tagTree = ref<TimelineEventTags[]>(props.tagTree)
 
     const openMap = ref<Record<string, boolean>>({})
 
@@ -17,6 +19,21 @@
         if (!tag.children?.length) return
 
         openMap.value[tag.id] = !openMap.value[tag.id]
+    }
+
+    const deleteTag = (tag: TimelineEventTags) => {
+        // todo: made a better warning that all children a dropped
+        if (!confirm('Delete Tag?')) return
+
+        const remove = (nodes: TimelineEventTags[]): TimelineEventTags[] =>
+            nodes
+                .filter(n => n.id !== tag.id)
+                .map(n => ({
+                    ...n,
+                    children: remove(n.children ?? [])
+                }))
+
+        tagTree.value = remove(tagTree.value)
     }
 
 </script>
@@ -74,6 +91,7 @@
 
                     <button
                         class="text-xs text-red-500 hover:underline"
+                        @click.stop="deleteTag(element)"
                     >
                         Remove
                     </button>
