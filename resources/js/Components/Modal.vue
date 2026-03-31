@@ -1,5 +1,7 @@
 <script setup lang="ts">
-    defineProps<{ show: boolean }>();
+    defineProps<{ 
+        show: boolean
+    }>();
 
     const emit = defineEmits(['close']);
 </script>
@@ -11,7 +13,7 @@
     >
         <div class="absolute inset-0 bg-black/40" @click="emit('close')"></div>
 
-        <div class="relative w-full max-w-5xl rounded-xl bg-white p-6 shadow-xl">
+        <div class="relative max-w-5xl rounded-xl bg-white p-6 shadow-xl">
             <slot />
         </div>
     </div>

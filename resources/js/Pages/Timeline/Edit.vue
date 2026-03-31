@@ -5,7 +5,7 @@
     import TagTreeList from '@/Components/TagTreeList.vue';
     import TimelineEventView from '@/Components/TimelineEventView.vue';
     import AppLayout from '@/Layouts/AppLayout.vue';
-    import type { TimelineTrack, TimelineTrackList } from '@/types/timeline';
+    import type { TimelineEventTags, TimelineTrack, TimelineTrackList } from '@/types/timeline';
 
     const props = defineProps<{
         track: TimelineTrack;
@@ -47,8 +47,11 @@
             });
     });
     
+    const showCreateTagModal = ref(false);
     const showCreateModal = ref(false);
     const showEditModal = ref(false);
+
+    const tagTree = ref<TimelineEventTags[]>(props.track.tags)
 
     const form = useForm({
         title: '',
@@ -63,6 +66,12 @@
                 day: null,
             }
         ]
+    })
+
+    const tagForm = useForm({
+        name: '',
+        body: '',
+        color: '#ff0000',
     })
 
     const cancelEdit = (slug: string) => {
@@ -88,6 +97,17 @@
                 form.reset();
             },
         });
+    };
+
+    const addTag = () => {
+        tagTree.value.push({
+            id: `temp-${Date.now()}`,
+            name: tagForm.name,
+            color: tagForm.color,
+            children: []
+        })
+        showCreateTagModal.value = false;
+        tagForm.reset();
     };
 </script>
 
@@ -158,7 +178,7 @@
         </div>
 
         <Modal :show="showCreateModal" @close="showCreateModal = false">
-            <div class="space-y-6">
+            <div class="space-y-6 w-4xl">
 
                 <h2 class="text-lg font-semibold">Add Event</h2>
 
@@ -333,7 +353,7 @@
         </Modal>
 
         <Modal :show="showEditModal" @close="showEditModal = false">
-            <div class="space-y-6">
+            <div class="space-y-6 w-4xl">
 
                 <h2 class="text-lg font-semibold">Edit Track</h2>
 
@@ -346,12 +366,13 @@
 
                             <button
                                 class="text-sm text-blue-600 hover:underline"
+                                @click="showCreateTagModal = true"
                             >
                                 + Add Tag
                             </button>
                         </div>
                         
-                        <TagTreeList v-model:tag-tree="track.tags"/>
+                        <TagTreeList v-model:tag-tree="tagTree"/>
 
                     </div>
 
@@ -410,6 +431,68 @@
                     </button>
                 </div>
             </div>
+
+            <Modal :show="showCreateTagModal" @close="showCreateTagModal = false">
+                <div class="space-y-6 w-3xl">
+    
+                    <h2 class="text-lg font-semibold">Add Event</h2>
+    
+                    <div class="flex max-h-[80vh]">
+                        <div class="m-2 w-full">
+                            <div class="space-y-4">
+                                <!-- TITLE -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Title</label>
+                                    <input
+                                        v-model="tagForm.name"
+                                        class="w-full rounded-md border px-3 py-2"
+                                        placeholder="Tag Name"
+                                    />
+                                </div>
+                
+                                <!-- BODY -->
+                                <!-- <div>
+                                    <label class="block text-sm font-medium mb-1">Body</label>
+                                    <textarea
+                                        v-model="tagForm.body"
+                                        rows="4"
+                                        class="w-full rounded-md border px-3 py-2"
+                                        placeholder="Tag Description (Markdown supported)"
+                                    />
+                                </div> -->
+                                
+                                <!-- COLOR PICKER -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Primary Tag</label>
+                                    <input 
+                                        type="color"
+                                        v-model="tagForm.color"
+                                        class="w-full px-1 border rounded-md"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <!-- ACTIONS -->
+                    <div class="flex justify-end gap-2">
+                        <button
+                            class="cursor-pointer rounded-md border px-4 py-2 hover:bg-gray-50"
+                            @click="showCreateTagModal = false"
+                        >
+                            Cancel
+                        </button>
+    
+                        <button
+                            class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
+                            @click="addTag"
+                        >
+                            Add
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </Modal>
+        
     </AppLayout>
 </template>
