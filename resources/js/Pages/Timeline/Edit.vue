@@ -51,7 +51,8 @@
     const showCreateModal = ref(false);
     const showEditModal = ref(false);
 
-    const tagTree = ref<TimelineEventTags[]>(props.track.tags)
+    const originalTagTree = ref<TimelineEventTags[]>([])
+    const tagTree = ref<TimelineEventTags[]>([])
 
     const form = useForm({
         title: '',
@@ -99,6 +100,22 @@
         });
     };
 
+    const openSettings = () => {
+        originalTagTree.value = JSON.parse(JSON.stringify(props.track.tags))
+        tagTree.value = JSON.parse(JSON.stringify(props.track.tags))
+        console.log(JSON.stringify(tagTree.value) !== JSON.stringify(originalTagTree.value))
+        showEditModal.value = true
+    }
+
+    const closeSettings = () => {
+        if (isDirty.value && !confirm('Discard changes?')) return
+        showEditModal.value = false
+    }
+
+    const isDirty = computed(() => {
+        return JSON.stringify(tagTree.value) !== JSON.stringify(originalTagTree.value)
+    })
+
     const addTag = () => {
         tagTree.value.push({
             id: `temp-${Date.now()}`,
@@ -133,7 +150,7 @@
                 </select>
                 <div class="space-x-3">
                     <button
-                        @click="showEditModal = true"
+                        @click="openSettings"
                         class="rounded-md bg-blue-600 px-3 py-2 text-sm text-white transition hover:bg-blue-700"
                     >
                         Track Settings
@@ -352,7 +369,7 @@
             </div>
         </Modal>
 
-        <Modal :show="showEditModal" @close="showEditModal = false">
+        <Modal :show="showEditModal" @close="closeSettings">
             <div class="space-y-6 w-4xl">
 
                 <h2 class="text-lg font-semibold">Edit Track</h2>
@@ -416,9 +433,12 @@
 
                 <!-- ACTIONS -->
                 <div class="flex justify-end gap-2">
+                    <span v-if="isDirty" class="text-xs text-yellow-600 flex items-center">
+                        Unsaved Changes
+                    </span>
                     <button
                         class="cursor-pointer rounded-md border px-4 py-2 hover:bg-gray-50"
-                        @click="showEditModal = false"
+                        @click="closeSettings"
                     >
                         Cancel
                     </button>
@@ -426,6 +446,7 @@
                     <button
                         class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
                         @click="submitEvent"
+                        :disabled="!isDirty"
                     >
                         Save
                     </button>

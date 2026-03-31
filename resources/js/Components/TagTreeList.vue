@@ -7,8 +7,6 @@
         tagTree: TimelineEventTags[]
     }>();
 
-    const tagTree = ref<TimelineEventTags[]>(props.tagTree)
-
     const openMap = ref<Record<string, boolean>>({})
 
     const isOpen = (tag: TimelineEventTags) => {
@@ -22,18 +20,19 @@
     }
 
     const deleteTag = (tag: TimelineEventTags) => {
-        // todo: made a better warning that all children a dropped
         if (!confirm('Delete Tag?')) return
 
-        const remove = (nodes: TimelineEventTags[]): TimelineEventTags[] =>
-            nodes
-                .filter(n => n.id !== tag.id)
-                .map(n => ({
-                    ...n,
-                    children: remove(n.children ?? [])
-                }))
+        const remove = (nodes: TimelineEventTags[]) => {
+            for (let i = nodes.length - 1; i >= 0; i--) {
+                if (nodes[i].id === tag.id) {
+                    nodes.splice(i, 1)
+                } else if (nodes[i].children) {
+                    remove(nodes[i].children ?? [])
+                }
+            }
+        }
 
-        tagTree.value = remove(tagTree.value)
+        remove(props.tagTree)
     }
 
 </script>
