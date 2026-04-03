@@ -1,11 +1,12 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
     import { computed, ref, watch } from 'vue';
+    import DateGroupsList from '@/Components/DateGroupsList.vue';
     import Modal from '@/Components/Modal.vue';
     import TagTreeList from '@/Components/TagTreeList.vue';
     import TimelineEventView from '@/Components/TimelineEventView.vue';
     import AppLayout from '@/Layouts/AppLayout.vue';
-    import type { TimelineEventTags, TimelineTrack, TimelineTrackList } from '@/types/timeline';
+    import type { TimelineEventDateGroup, TimelineEventTags, TimelineTrack, TimelineTrackList } from '@/types/timeline';
 
     const props = defineProps<{
         track: TimelineTrack;
@@ -49,10 +50,14 @@
     
     const showCreateTagModal = ref(false);
     const showCreateModal = ref(false);
+    const showCreateDateGroupModal = ref(false);
     const showEditModal = ref(false);
 
     const originalTagTree = ref<TimelineEventTags[]>([])
     const tagTree = ref<TimelineEventTags[]>([])
+
+    const originalDateGroups = ref<TimelineEventDateGroup[]>([])
+    const dateGroups = ref<TimelineEventDateGroup[]>([])
 
     const form = useForm({
         title: '',
@@ -70,6 +75,12 @@
     })
 
     const tagForm = useForm({
+        name: '',
+        body: '',
+        color: '#ff0000',
+    })
+
+    const dateGroupForm = useForm({
         name: '',
         body: '',
         color: '#ff0000',
@@ -104,20 +115,40 @@
         tags: [] as TimelineEventTags[]
     })
 
-    const submitTag = () => {
-        tagSyncForm.tags = tagTree.value
-        tagSyncForm.post(route('timeline.tags.sync', props.track.slug), {
-            preserveScroll: true,
-            onSuccess: () => {
-                showEditModal.value = false;
-            },
-        });
+    const DateGroupSyncForm = useForm({
+        dateGroups: [] as TimelineEventDateGroup[]
+    })
+
+    const submitSettings = () => {
+        if(isTagDirty.value) {
+            tagSyncForm.tags = tagTree.value
+            tagSyncForm.post(route('timeline.tags.sync', props.track.slug), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    console.log("Tags Synced")
+                },
+            });
+        }
+        if(isDateGroupDirty.value) {
+            DateGroupSyncForm.dateGroups = dateGroups.value
+            DateGroupSyncForm.post(route('timeline.date.sync', props.track.slug), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    console.log("Date Group Synced")
+                },
+            });
+        }
+        showEditModal.value = false;
     };
     
     const openSettings = () => {
         originalTagTree.value = JSON.parse(JSON.stringify(props.track.tags))
         tagTree.value = JSON.parse(JSON.stringify(props.track.tags))
+        originalDateGroups.value = JSON.parse(JSON.stringify(props.track.dateGroups))
+        dateGroups.value = JSON.parse(JSON.stringify(props.track.dateGroups))
         showEditModal.value = true
+
+        updateDateGroupIndex()
     }
 
     const closeSettings = () => {
@@ -125,9 +156,17 @@
         showEditModal.value = false
     }
 
-    const isDirty = computed(() => {
-        return JSON.stringify(tagTree.value) !== JSON.stringify(originalTagTree.value)
-    })
+    const isDirty = computed(() => 
+        isTagDirty.value || isDateGroupDirty.value
+    )
+
+    const isTagDirty = computed(() => 
+        JSON.stringify(tagTree.value) !== JSON.stringify(originalTagTree.value)
+    )
+
+    const isDateGroupDirty = computed(() => 
+        JSON.stringify(dateGroups.value) !== JSON.stringify(originalDateGroups.value)
+    )
 
     const addTag = () => {
         tagTree.value.push({
@@ -140,6 +179,25 @@
         tagForm.reset();
     };
 
+    const addDateGroup = () => {
+        dateGroups.value.push({
+            id: `temp-${Date.now()}`,
+            name: dateGroupForm.name,
+            color: dateGroupForm.color,
+            index: -1,
+        })
+        showCreateDateGroupModal.value = false;
+        dateGroupForm.reset();
+
+        updateDateGroupIndex();
+    };
+
+    const updateDateGroupIndex = () => {
+        dateGroups.value.forEach((element, index) => {
+            element.index = index + 1
+        })
+    }
+
     const getTags = (): TimelineEventTags[] => {
         const flatten = (nodes: TimelineEventTags[]): TimelineEventTags[] => {
             return nodes.flatMap(node => [
@@ -150,6 +208,7 @@
 
         return flatten(props.track.tags)
     }
+
 </script>
 
 <template>
@@ -425,33 +484,13 @@
 
                             <button
                                 class="text-sm text-blue-600 hover:underline"
+                                @click="showCreateDateGroupModal = true"
                             >
                                 + Add Date Group
                             </button>
                         </div>
 
-                        <div class="space-y-2">
-                            <div
-                                v-for="group in track.dateGroups"
-                                :key="group.id"
-                                class="flex items-center justify-between rounded-md border px-3 py-2"
-                                :style="{
-                                    backgroundColor: group.color + '20',
-                                    color: group.color,
-                                    borderColor: group.color,
-                                }"
-                            >
-                                <span class="text-sm">
-                                    {{ group.name }}
-                                </span>
-
-                                <button
-                                    class="text-xs text-red-500 hover:underline"
-                                >
-                                    Remove
-                                </button>
-                            </div>
-                        </div>
+                        <DateGroupsList v-model:date-groups="dateGroups"/>
                     </div>
                 </div>
 
@@ -469,7 +508,7 @@
 
                     <button
                         class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
-                        @click="submitTag"
+                        @click="submitSettings"
                         :disabled="!isDirty"
                     >
                         Save
@@ -480,7 +519,7 @@
             <Modal :show="showCreateTagModal" @close="showCreateTagModal = false">
                 <div class="space-y-6 w-3xl">
     
-                    <h2 class="text-lg font-semibold">Add Event</h2>
+                    <h2 class="text-lg font-semibold">Add Tag</h2>
     
                     <div class="flex max-h-[80vh]">
                         <div class="m-2 w-full">
@@ -508,7 +547,7 @@
                                 
                                 <!-- COLOR PICKER -->
                                 <div>
-                                    <label class="block text-sm font-medium mb-1">Primary Tag</label>
+                                    <label class="block text-sm font-medium mb-1">Color</label>
                                     <input 
                                         type="color"
                                         v-model="tagForm.color"
@@ -531,6 +570,56 @@
                         <button
                             class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
                             @click="addTag"
+                        >
+                            Add
+                        </button>
+                    </div>
+                </div>
+            </Modal>
+            
+            <Modal :show="showCreateDateGroupModal" @close="showCreateDateGroupModal = false">
+                <div class="space-y-6 w-3xl">
+    
+                    <h2 class="text-lg font-semibold">Add Date Group</h2>
+    
+                    <div class="flex max-h-[80vh]">
+                        <div class="m-2 w-full">
+                            <div class="space-y-4">
+                                <!-- TITLE -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Title</label>
+                                    <input
+                                        v-model="dateGroupForm.name"
+                                        class="w-full rounded-md border px-3 py-2"
+                                        placeholder="Date Group Name"
+                                    />
+                                </div>
+                                
+                                <!-- COLOR PICKER -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-1">Color</label>
+                                    <input 
+                                        type="color"
+                                        v-model="dateGroupForm.color"
+                                        class="w-full px-1 border rounded-md"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <!-- ACTIONS -->
+                    <div class="flex justify-end gap-2">
+                        <button
+                            class="cursor-pointer rounded-md border px-4 py-2 hover:bg-gray-50"
+                            @click="showCreateDateGroupModal = false"
+                        >
+                            Cancel
+                        </button>
+    
+                        <button
+                            class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
+                            @click="addDateGroup"
                         >
                             Add
                         </button>

@@ -19,6 +19,7 @@ class TimelineEventDateGroupResource extends JsonResource
             'name' => $this->name,
             'trackId' => $this->track_id,
             'color' => $this->color,
+            'index' => $this->index,
         ];
     }
 }
