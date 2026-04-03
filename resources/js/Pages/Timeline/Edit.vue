@@ -13,7 +13,6 @@
         tracklist: TimelineTrackList[];
     }>();
 
-    const track = computed(() => props.track);
     const selectedTrackId = ref(props.track.id);
 
     const ziggyRoute = route;
@@ -25,7 +24,7 @@
     });
 
     const sortedEvents = computed(() => {
-        return [...track.value.events]
+        return [...props.track.events]
             .map((event) => ({
                 ...event,
                 dates: [...event.dates].sort(
@@ -198,7 +197,7 @@
         const flatten = (nodes: TimelineEventTags[]): TimelineEventTags[] =>
             nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
 
-        return flatten(track.value.tags)
+        return flatten(props.track.tags)
     })
 
 </script>
