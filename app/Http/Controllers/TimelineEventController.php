@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\TimelineTrack;
 use App\Models\TimelineEvent;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 
@@ -42,7 +41,6 @@ class TimelineEventController extends Controller
         DB::transaction(function () use ($validated, $track) {
 
             $event = TimelineEvent::create([
-                'id' => Str::uuid(),
                 'track_id' => $track->id,
                 'primary_tag_id' => $validated['primary_tag'],
                 'title' => $validated['title'],
@@ -58,7 +56,6 @@ class TimelineEventController extends Controller
 
             foreach ($validated['dates'] as $date) {
                 $event->dates()->create([
-                    'id' => Str::uuid(),
                     'date_group_id' => $date['date_group'],
                     'year' => $date['year'],
                     'month' => $date['month'] ?? null,
