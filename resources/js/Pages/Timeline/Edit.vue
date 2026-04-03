@@ -198,16 +198,12 @@
         })
     }
 
-    const getTags = (): TimelineEventTags[] => {
-        const flatten = (nodes: TimelineEventTags[]): TimelineEventTags[] => {
-            return nodes.flatMap(node => [
-                node,
-                ...(node.children?.length ? flatten(node.children) : [])
-            ])
-        }
+    const flatTags = computed(() => {
+        const flatten = (nodes: TimelineEventTags[]): TimelineEventTags[] =>
+            nodes.flatMap(node => [node, ...flatten(node.children ?? [])])
 
-        return flatten(props.track.tags)
-    }
+        return flatten(track.value.tags)
+    })
 
 </script>
 
@@ -315,7 +311,7 @@
                                 >
                                     <option disabled value="">Select primary tag</option>
                                     <option
-                                        v-for="tag in getTags()"
+                                        v-for="tag in flatTags"
                                         :key="tag.id"
                                         :value="tag.id"
                                     >
@@ -329,7 +325,7 @@
                                 <label class="block text-sm font-medium mb-1">Tags</label>
                                 <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-md p-2">
                                     <label
-                                        v-for="tag in getTags()"
+                                        v-for="tag in flatTags"
                                         :key="tag.id"
                                         class="flex items-center gap-2 text-sm rounded-md border pl-2"
                                         :style="{
