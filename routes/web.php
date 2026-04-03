@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\TimelineEventController;
 use App\Http\Controllers\TimelineTrackController;
+use App\Http\Controllers\TimelineTagController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -25,6 +26,9 @@ Route::delete('/timeline/{track}', [TimelineTrackController::class, 'destroy'])
 
 Route::post('/timeline/{track}/events', [TimelineEventController::class, 'store'])
     ->name('timeline.events.store');
+
+Route::post('/tags/sync/{track}', [TimelineTagController::class, 'sync'])
+    ->name('timeline.tags.sync');
 
 Route::get('/maps', fn () => Inertia::render('Maps'));
 Route::get('/entities', fn () => Inertia::render('Entities'));

@@ -100,10 +100,23 @@
         });
     };
 
+    const tagSyncForm = useForm({
+        tags: [] as TimelineEventTags[]
+    })
+
+    const submitTag = () => {
+        tagSyncForm.tags = tagTree.value
+        tagSyncForm.post(route('timeline.tags.sync', props.track.slug), {
+            preserveScroll: true,
+            onSuccess: () => {
+                showEditModal.value = false;
+            },
+        });
+    };
+    
     const openSettings = () => {
         originalTagTree.value = JSON.parse(JSON.stringify(props.track.tags))
         tagTree.value = JSON.parse(JSON.stringify(props.track.tags))
-        console.log(JSON.stringify(tagTree.value) !== JSON.stringify(originalTagTree.value))
         showEditModal.value = true
     }
 
@@ -444,8 +457,8 @@
                     </button>
 
                     <button
-                        class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
-                        @click="submitEvent"
+                        class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
+                        @click="submitTag"
                         :disabled="!isDirty"
                     >
                         Save
