@@ -4,13 +4,11 @@ export interface TimelineEvent {
     body: string;
 
     dates: TimelineEventDate[];
-    groupId?: string;
     primaryTag?: TimelineEventTags;
     tags?: TimelineEventTags[];
 }
 
 export interface TimelineEventDate {
-    groupId: string;
     year: number;
     month?: number;
     day?: number;
