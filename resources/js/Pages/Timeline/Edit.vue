@@ -119,27 +119,23 @@
         dateGroups: [] as TimelineEventDateGroup[]
     })
 
-    const submitSettings = () => {
-        if(isTagDirty.value) {
-            tagSyncForm.tags = tagTree.value
-            tagSyncForm.post(route('timeline.tags.sync', props.track.slug), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    console.log("Tags Synced")
-                },
-            });
+    const submitSettings = async () => {
+        try {
+            if (isTagDirty.value) {
+                tagSyncForm.tags = tagTree.value
+                await tagSyncForm.post(route('timeline.tags.sync', props.track.slug))
+            }
+
+            if (isDateGroupDirty.value) {
+                DateGroupSyncForm.dateGroups = dateGroups.value
+                await DateGroupSyncForm.post(route('timeline.date.sync', props.track.slug))
+            }
+
+            showEditModal.value = false
+        } catch (e) {
+            console.error(e)
         }
-        if(isDateGroupDirty.value) {
-            DateGroupSyncForm.dateGroups = dateGroups.value
-            DateGroupSyncForm.post(route('timeline.date.sync', props.track.slug), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    console.log("Date Group Synced")
-                },
-            });
-        }
-        showEditModal.value = false;
-    };
+    }
     
     const openSettings = () => {
         originalTagTree.value = JSON.parse(JSON.stringify(props.track.tags))
@@ -170,7 +166,7 @@
 
     const addTag = () => {
         tagTree.value.push({
-            id: `temp-${Date.now()}`,
+            id: `temp-${crypto.randomUUID()}`,
             name: tagForm.name,
             color: tagForm.color,
             children: []
@@ -181,7 +177,7 @@
 
     const addDateGroup = () => {
         dateGroups.value.push({
-            id: `temp-${Date.now()}`,
+            id: `temp-${crypto.randomUUID()}`,
             name: dateGroupForm.name,
             color: dateGroupForm.color,
             index: -1,
