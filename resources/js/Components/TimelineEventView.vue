@@ -14,12 +14,28 @@
     <div
         v-for="event in props.sortedEvents"
         :key="event.id"
-        class="rounded-xl border bg-white p-6 shadow-sm"
+        class="relative rounded-xl border bg-white p-6 shadow-sm overflow-hidden"
+        :class="{ 'border-dashed border-3': event.temp }"
         :style="{
             backgroundColor: event.primaryTag?.color + '20',
             borderColor: event.primaryTag?.color,
         }"
     >
+
+        <!-- <div class="mb-2" >
+            <span
+                v-if="event.temp"
+                class="text-[10px] px-2 py-0.5 rounded bg-yellow-100 text-yellow-700 border border-yellow-300"
+            >
+                Unsaved
+            </span>
+        </div> -->
+
+        <!-- <div
+            v-if="event.temp"
+            class="absolute left-0 top-0 h-full w-3 bg-yellow-300 "
+        ></div> -->
+
         <div class="mb-2 flex flex-wrap gap-2">
             <span
                 v-for="date in event.dates"

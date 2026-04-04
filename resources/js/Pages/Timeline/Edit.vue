@@ -138,7 +138,8 @@
             body: form.body,
             primaryTag: formPrimaryTag,
             tags: [...new Set([...formTags, formPrimaryTag])],
-            dates: formDates
+            dates: formDates,
+            temp: true
         })
     }
 

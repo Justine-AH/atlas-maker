@@ -6,6 +6,7 @@ export interface TimelineEvent {
     dates: TimelineEventDate[];
     primaryTag?: TimelineEventTags;
     tags?: TimelineEventTags[];
+    temp?: boolean;
 }
 
 export interface TimelineEventDate {
