@@ -7,7 +7,7 @@
     import TagTreeList from '@/Components/TagTreeList.vue';
     import TimelineEventView from '@/Components/TimelineEventView.vue';
     import AppLayout from '@/Layouts/AppLayout.vue';
-    import type { TimelineEventDateGroup, TimelineEventTags, TimelineTrack, TimelineTrackList } from '@/types/timeline';
+    import type { TimelineEvent, TimelineEventDateGroup, TimelineEventTags, TimelineTrack, TimelineTrackList } from '@/types/timeline';
 
     const props = defineProps<{
         track: TimelineTrack;
@@ -50,7 +50,7 @@
     
     const cloneArray = (arr: any) =>
         structuredClone(toRaw(arr))
-        
+
     const showCreateTagModal = ref(false);
     const showCreateModal = ref(false);
     const showCreateDateGroupModal = ref(false);
@@ -62,8 +62,21 @@
     const originalDateGroups = ref<TimelineEventDateGroup[]>([])
     const dateGroups = ref<TimelineEventDateGroup[]>([])
 
-    const originalEvents = ref(JSON.parse(JSON.stringify(props.track.events)))
-    const events = ref(JSON.parse(JSON.stringify(props.track.events)))
+    const normalizeEvents = (events: TimelineEvent[]) => {
+        return events.map(event => ({
+            ...event,
+            temp: event.temp ?? false,
+            _deleted: event._deleted ?? false,
+        }))
+    }
+
+    const originalEvents = ref(
+        normalizeEvents(cloneArray(props.track.events))
+    )
+
+    const events = ref(
+        normalizeEvents(cloneArray(props.track.events))
+    )
 
     const form = useForm({
         title: '',
@@ -93,8 +106,7 @@
     })
 
     const cancelEdit = (slug: string) => {
-        // todo: check for changes
-        if (!confirm('Cancel Edit?')) return
+        if (!confirm('Cancel Edit?') && isEventsDirty.value) return
         router.visit(ziggyRoute('timeline.show', slug));
     }
 
@@ -211,6 +223,10 @@
         JSON.stringify(dateGroups.value) !== JSON.stringify(originalDateGroups.value)
     )
 
+    const isEventsDirty = computed(() => 
+        JSON.stringify(events.value) !== JSON.stringify(originalEvents.value)
+    )
+
     const addTag = () => {
         tagTree.value.push({
             id: `temp-${crypto.randomUUID()}`,
@@ -248,6 +264,24 @@
         return flatten(props.track.tags)
     })
 
+    const setEventDelete = (event: TimelineEvent, setDelete: boolean = true) => {
+        const index = events.value.findIndex((e: TimelineEvent) => e.id === event.id)
+        if (index === -1) return
+
+        const target = events.value[index]
+
+        if (target.temp) {
+            if (setDelete) {
+                events.value.splice(index, 1)
+            }
+        } else {
+            target._deleted = setDelete
+        }
+    }
+
+    const handleDeleteEvent = (event: TimelineEvent) => setEventDelete(event, true)
+    const handleRestoreEvent = (event: TimelineEvent) => setEventDelete(event, false)
+
 </script>
 
 <template>
@@ -284,7 +318,8 @@
                         Cancel
                     </button>
                     <button
-                        class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                        class="rounded-md bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700 disabled:bg-gray-400 disabled:text-gray-200 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
+                        :disabled="!isEventsDirty"
                     >
                         Save
                     </button>
@@ -312,7 +347,11 @@
                         Add Event
                     </p>
                 </div>
-                <TimelineEventView :sorted-events="sortedEvents" />
+                <TimelineEventView 
+                    :sorted-events="sortedEvents"
+                    @delete="handleDeleteEvent"
+                    @restore="handleRestoreEvent"
+                />
             </div>
         </div>
 
