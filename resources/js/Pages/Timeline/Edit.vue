@@ -180,10 +180,10 @@
     }
     
     const openSettings = () => {
-        originalTagTree.value = JSON.parse(JSON.stringify(props.track.tags))
-        tagTree.value = JSON.parse(JSON.stringify(props.track.tags))
-        originalDateGroups.value = JSON.parse(JSON.stringify(props.track.dateGroups))
-        dateGroups.value = JSON.parse(JSON.stringify(props.track.dateGroups))
+        originalTagTree.value = structuredClone(props.track.tags)
+        tagTree.value = structuredClone(props.track.tags)
+        originalDateGroups.value = structuredClone(props.track.dateGroups)
+        dateGroups.value = structuredClone(props.track.dateGroups)
         showEditModal.value = true
 
         updateDateGroupIndex()
