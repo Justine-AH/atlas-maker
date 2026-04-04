@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
     import axios from 'axios'
-    import { computed, ref, watch } from 'vue';
+    import { computed, ref, toRaw, watch } from 'vue';
     import DateGroupsList from '@/Components/DateGroupsList.vue';
     import Modal from '@/Components/Modal.vue';
     import TagTreeList from '@/Components/TagTreeList.vue';
@@ -48,6 +48,9 @@
             });
     });
     
+    const cloneArray = (arr: any) =>
+        structuredClone(toRaw(arr))
+        
     const showCreateTagModal = ref(false);
     const showCreateModal = ref(false);
     const showCreateDateGroupModal = ref(false);
@@ -182,10 +185,10 @@
     }
     
     const openSettings = () => {
-        originalTagTree.value = structuredClone(props.track.tags)
-        tagTree.value = structuredClone(props.track.tags)
-        originalDateGroups.value = structuredClone(props.track.dateGroups)
-        dateGroups.value = structuredClone(props.track.dateGroups)
+        originalTagTree.value = cloneArray(props.track.tags)
+        tagTree.value = cloneArray(props.track.tags)
+        originalDateGroups.value = cloneArray(props.track.dateGroups)
+        dateGroups.value = cloneArray(props.track.dateGroups)
         showEditModal.value = true
 
         updateDateGroupIndex()
