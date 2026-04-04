@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import { router, useForm } from '@inertiajs/vue3';
+    import axios from 'axios'
     import { computed, ref, watch } from 'vue';
     import DateGroupsList from '@/Components/DateGroupsList.vue';
     import Modal from '@/Components/Modal.vue';
@@ -24,7 +25,7 @@
     });
 
     const sortedEvents = computed(() => {
-        return [...props.track.events]
+        return [...events.value]
             .map((event) => ({
                 ...event,
                 dates: [...event.dates].sort(
@@ -57,6 +58,9 @@
 
     const originalDateGroups = ref<TimelineEventDateGroup[]>([])
     const dateGroups = ref<TimelineEventDateGroup[]>([])
+
+    const originalEvents = ref(JSON.parse(JSON.stringify(props.track.events)))
+    const events = ref(JSON.parse(JSON.stringify(props.track.events)))
 
     const form = useForm({
         title: '',
@@ -100,15 +104,53 @@
         })
     }
 
-    const submitEvent = () => {
-        form.post(route('timeline.events.store', props.track.slug), {
-            preserveScroll: true,
-            onSuccess: () => {
-                showCreateModal.value = false;
-                form.reset();
-            },
-        });
-    };
+    const addEvent = async () => {
+        try {
+            await axios.post(
+                route('timeline.events.validate', props.track.slug),
+                form.data()
+            )
+
+            addEventLocally()
+
+            showCreateModal.value = false
+            form.reset()
+
+        } catch (error: any) {
+            if (error.response?.status === 422) {
+                form.setError(error.response.data.errors)
+            }
+        }
+    }
+
+    const addEventLocally = () => {
+        const formPrimaryTag = flatTags.value.find((t) => t.id === form.primaryTag)
+        const formTags = form.tags.map(element => flatTags.value.find((t) => t.id === element)!)
+        const formDates = form.dates.map(element => {
+            return {
+                ...element,
+                dateGroup: props.track.dateGroups.find(g => g.id === element.dateGroup)!
+            }
+        })
+        events.value.push({
+            id: `temp-${Date.now()}`,
+            title: form.title,
+            body: form.body,
+            primaryTag: formPrimaryTag,
+            tags: [...new Set([...formTags, formPrimaryTag])],
+            dates: formDates
+        })
+    }
+
+    // const submitEvents = () => {
+    //     form.post(route('timeline.events.store', props.track.slug), {
+    //         preserveScroll: true,
+    //         onSuccess: () => {
+    //             showCreateModal.value = false;
+    //             form.reset();
+    //         },
+    //     });
+    // };
 
     const tagSyncForm = useForm({
         tags: [] as TimelineEventTags[]
@@ -435,7 +477,7 @@
 
                     <button
                         class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-500"
-                        @click="submitEvent"
+                        @click="addEvent"
                     >
                         Create
                     </button>

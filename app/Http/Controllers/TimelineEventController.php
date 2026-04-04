@@ -68,4 +68,38 @@ class TimelineEventController extends Controller
             ->route('timeline.edit', $track->slug)
             ->with('success', 'Event created.');
     }
+
+    public function validate(Request $request, TimelineTrack $track)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'body' => 'nullable|string',
+
+            'primaryTag' => 'required|uuid|exists:timeline_tags,id',
+            'tags' => 'array',
+            'tags.*' => 'uuid|exists:timeline_tags,id',
+
+            'dates' => 'required|array|min:1',
+            'dates.*.dateGroup' => 'required|uuid|exists:timeline_event_date_groups,id',
+            'dates.*.year' => 'required|integer',
+            'dates.*.month' => 'nullable|integer|min:1',
+            'dates.*.day' => 'nullable|integer|min:1',
+        ], [],
+        [
+            'title' => '[Title]',
+            'body' => '[Body]',
+            'tags' => '[Tags]',
+            'dates' => '[Dates]',
+            'dates.*.month' => '[Date Month]',
+            'dates.*.day' => '[Date Day]',
+            'primaryTag' => '[Primary Tag]',
+            'dates.*.dateGroup' => '[Date Calendar]',
+            'dates.*.year' => '[Date Year]',
+        ]);
+
+        return response()->json([
+            'valid' => true,
+            'data' => $validated
+        ]);
+    }
 }

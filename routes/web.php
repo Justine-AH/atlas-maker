@@ -28,6 +28,9 @@ Route::delete('/timeline/{track}', [TimelineTrackController::class, 'destroy'])
 Route::post('/timeline/{track}/events', [TimelineEventController::class, 'store'])
     ->name('timeline.events.store');
 
+Route::post('/timeline/{track}/events', [TimelineEventController::class, 'validate'])
+    ->name('timeline.events.validate');
+
 Route::post('/tags/sync/{track}', [TimelineTagController::class, 'sync'])
     ->name('timeline.tags.sync');
 
