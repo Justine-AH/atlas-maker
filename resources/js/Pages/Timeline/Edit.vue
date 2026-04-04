@@ -70,9 +70,9 @@
         dates: [
             {
                 dateGroup: '',
-                year: null,
-                month: null,
-                day: null,
+                year: undefined,
+                month: undefined,
+                day: undefined,
             }
         ]
     })
@@ -98,9 +98,9 @@
     const addDate = () => {
         form.dates.push({
             dateGroup: '',
-            year: null,
-            month: null,
-            day: null,
+            year: undefined,
+            month: undefined,
+            day: undefined,
         })
     }
 
@@ -124,11 +124,12 @@
     }
 
     const addEventLocally = () => {
-        const formPrimaryTag = flatTags.value.find((t) => t.id === form.primaryTag)
+        const formPrimaryTag: TimelineEventTags = flatTags.value.find((t) => t.id === form.primaryTag)!
         const formTags = form.tags.map(element => flatTags.value.find((t) => t.id === element)!)
         const formDates = form.dates.map(element => {
             return {
                 ...element,
+                year: element.year ?? 0,
                 dateGroup: props.track.dateGroups.find(g => g.id === element.dateGroup)!
             }
         })
@@ -139,7 +140,8 @@
             primaryTag: formPrimaryTag,
             tags: [...new Set([...formTags, formPrimaryTag])],
             dates: formDates,
-            temp: true
+            temp: true,
+            _deleted: false
         })
     }
 
