@@ -16,12 +16,12 @@ class TimelineEventController extends Controller
             'title' => 'required|string|max:255',
             'body' => 'nullable|string',
 
-            'primary_tag' => 'required|uuid|exists:timeline_tags,id',
+            'primaryTag' => 'required|uuid|exists:timeline_tags,id',
             'tags' => 'array',
             'tags.*' => 'uuid|exists:timeline_tags,id',
 
             'dates' => 'required|array|min:1',
-            'dates.*.date_group' => 'required|uuid|exists:timeline_event_date_groups,id',
+            'dates.*.dateGroup' => 'required|uuid|exists:timeline_event_date_groups,id',
             'dates.*.year' => 'required|integer',
             'dates.*.month' => 'nullable|integer|min:1',
             'dates.*.day' => 'nullable|integer|min:1',
@@ -33,8 +33,8 @@ class TimelineEventController extends Controller
             'dates' => '[Dates]',
             'dates.*.month' => '[Date Month]',
             'dates.*.day' => '[Date Day]',
-            'primary_tag' => '[Primary Tag]',
-            'dates.*.date_group' => '[Date Calendar]',
+            'primaryTag' => '[Primary Tag]',
+            'dates.*.dateGroup' => '[Date Calendar]',
             'dates.*.year' => '[Date Year]',
         ]);
 
@@ -56,7 +56,7 @@ class TimelineEventController extends Controller
 
             foreach ($validated['dates'] as $date) {
                 $event->dates()->create([
-                    'date_group_id' => $date['date_group'],
+                    'date_group_id' => $date['dateGroup'],
                     'year' => $date['year'],
                     'month' => $date['month'] ?? null,
                     'day' => $date['day'] ?? null,

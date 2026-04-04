@@ -61,11 +61,11 @@
     const form = useForm({
         title: '',
         body: '',
-        primary_tag: '',
+        primaryTag: '',
         tags: [] as string[],
         dates: [
             {
-                date_group: '',
+                dateGroup: '',
                 year: null,
                 month: null,
                 day: null,
@@ -93,7 +93,7 @@
 
     const addDate = () => {
         form.dates.push({
-            date_group: '',
+            dateGroup: '',
             year: null,
             month: null,
             day: null,
@@ -301,7 +301,7 @@
                             <div>
                                 <label class="block text-sm font-medium mb-1">Primary Tag</label>
                                 <select
-                                    v-model="form.primary_tag"
+                                    v-model="form.primaryTag"
                                     class="w-full rounded-md border px-3 py-2"
                                 >
                                     <option disabled value="">Select primary tag</option>
@@ -355,7 +355,7 @@
 
                                     <!-- Date Group -->
                                     <select
-                                        v-model="date.date_group"
+                                        v-model="date.dateGroup"
                                         class="col-span-4 rounded-md border px-2 py-1"
                                     >
                                         <option disabled value="">Calendar</option>
